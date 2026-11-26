@@ -51,4 +51,12 @@ class PersonaController extends Controller
 
         return response()->json($persona);
     }
+
+    public function destroy(int $id)
+    {
+        $persona = Persona::findOrFail($id);
+        $persona->delete();
+
+        return response()->noContent();
+    }
 }
