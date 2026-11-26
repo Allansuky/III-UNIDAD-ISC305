@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Persona;
+use Illuminate\Http\Request;
 
 class PersonaController extends Controller
 {
@@ -14,5 +15,22 @@ class PersonaController extends Controller
     public function show(int $id)
     {
         return response()->json(Persona::findOrFail($id));
+    }
+
+    public function store(Request $request)
+    {
+        $datos = $request->validate([
+            'dni' => ['required', 'string', 'regex:/^[0-9]{13}$/D', 'unique:personas,dni'],
+            'nombre' => ['required', 'string', 'max:100'],
+            'fecha_nacimiento' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+        ]);
+
+        $persona = new Persona();
+        $persona->dni = $datos['dni'];
+        $persona->nombre = $datos['nombre'];
+        $persona->fecha_nacimiento = $datos['fecha_nacimiento'];
+        $persona->save();
+
+        return response()->json($persona, 201);
     }
 }

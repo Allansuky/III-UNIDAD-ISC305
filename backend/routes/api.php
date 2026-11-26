@@ -12,3 +12,4 @@ Route::get('/hola', function () {
 
 Route::get('/personas', [PersonaController::class, 'index']);
 Route::get('/personas/{id}', [PersonaController::class, 'show'])->whereNumber('id');
+Route::post('/personas', [PersonaController::class, 'store']);
