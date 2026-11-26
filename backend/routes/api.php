@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\PersonaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/hola', function () {
@@ -8,3 +9,6 @@ Route::get('/hola', function () {
         'asignatura' => 'ISC-305 Programación Web',
     ]);
 });
+
+Route::get('/personas', [PersonaController::class, 'index']);
+Route::get('/personas/{id}', [PersonaController::class, 'show'])->whereNumber('id');
