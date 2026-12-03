@@ -1,6 +1,6 @@
 # III-UNIDAD-ISC305
 
-API REST de personas para la tercera unidad de ISC-305 Programación Web. La aplicación Laravel 13 se encuentra en `backend/` y la colección de solicitudes está en `postman/`. La práctica se ejecuta en local con datos ficticios y rutas sin autenticación.
+API REST de personas para la tercera unidad de ISC-305 Programación Web. La aplicación Laravel 13 se encuentra en `backend/` y la colección de solicitudes está en `postman/`. Las rutas de personas requieren autenticación mediante tokens de Laravel Sanctum.
 
 ## Requisitos
 
@@ -30,6 +30,7 @@ Cree `.env` únicamente en una instalación nueva. Ajuste `DB_HOST`, `DB_PORT`, 
 php artisan key:generate
 php artisan config:clear
 php artisan migrate
+php artisan db:seed --class=UsuarioApiSeeder
 php artisan route:list --path=api
 php artisan serve
 ```
@@ -40,9 +41,14 @@ Ejecute `key:generate` al configurar una instalación nueva. Mantenga la termina
 
 Envíe `Accept: application/json` en cada solicitud y `Content-Type: application/json` en POST y PUT.
 
+Para la práctica, el seeder crea o actualiza el usuario `admin` con contraseña `12345678`. Envíe estas credenciales como JSON a `POST /api/login` para recibir un token Bearer con vigencia de dos horas. En Postman, agregue el token en Authorization > Bearer Token para llamar a las rutas protegidas. `GET /api/me` devuelve la identidad autenticada y `POST /api/logout` revoca el token utilizado. No comparta tokens ni incluya `.env` en Git.
+
 | Método | Ruta | Respuesta exitosa |
 | --- | --- | --- |
 | GET | `/api/hola` | 200, saludo en JSON |
+| POST | `/api/login` | 200, token e información pública del usuario |
+| GET | `/api/me` | 200, usuario autenticado (requiere token) |
+| POST | `/api/logout` | 200, token revocado (requiere token) |
 | GET | `/api/personas` | 200, arreglo de personas |
 | GET | `/api/personas/{id}` | 200, persona encontrada |
 | POST | `/api/personas` | 201, persona creada |
@@ -53,7 +59,7 @@ POST y PUT requieren `dni` como texto de trece dígitos, `nombre` como texto de 
 
 ## Verificación en Postman
 
-Importe [la colección](postman/III-UNIDAD-ISC305.postman_collection.json), ajuste `baseUrl` al puerto de Artisan y ejecútela en orden con Collection Runner. La primera solicitud genera los DNI ficticios. Las solicitudes de creación guardan los identificadores para las consultas, actualizaciones y eliminaciones posteriores.
+Importe [la colección](postman/III-UNIDAD-ISC305.postman_collection.json) y ajuste `baseUrl` al puerto de Artisan. La colección original corresponde al CRUD anterior y no incluye todavía los pasos de autenticación. Cree primero una solicitud `POST /api/login` con `username` y `password` en JSON; copie el `access_token` en la autorización Bearer de las solicitudes protegidas. Use únicamente datos ficticios y no exporte la colección con tokens reales.
 
 Para verificar en MySQL que la persona eliminada dejó de existir, use `SELECT id, dni, nombre FROM isc305_unidad3.personas ORDER BY id;` y compare con el resultado del listado.
 
